@@ -9,9 +9,14 @@
 | Campeões sem dano no `.bin` | `0 / 173` |
 | `teste_passivas.js` | `17 / 17` |
 | Matchups clássicos | `11 / 14` (alertas: Darius x Vayne `71%`, Darius x Caitlyn `53%`, Singed x Darius `20%`) |
-| Cache `oracle_precalc.json` | gerado na `v4.1.15`; **precisa ser regerado** com o patch `patches/v4.1.17.patch` |
+| Cache `oracle_precalc.json` | regerado com o código da `v4.1.17` (28/12/2026) |
 
-**Aplicar o patch (uma vez):** `git pull` → `git apply patches/v4.1.17.patch` → `git rm patches/v4.1.17.patch` → `node precalcular_offline.js` (completo) → enviar `cache/relatorio_patch.md`.
+## Efeito medido da v4.1.17 (pré-cálculo completo)
+
+- Jax TOP quase não mudou: Nash `96,64% → 96,34%`.
+- MID: Akali `81,4% → 72,8%`. JNG: Volibear passa a 1º (`36,5%`), Karthus `51,5% → 23%`. SUP: Janna passa a 1ª (`41,9%`), Morgana `52,3% → 8,6%`.
+- Pistola Laminar nos 10 maiores spikes: `9 → 3`.
+- **Alerta:** no 5v5, os suportes passaram a ocupar o top 8 (vs Engage ~`55% → 71%`, Engage ~`55% → 46%`). Causa ainda não investigada.
 
 ## Resolvido na v4.1.17 (ver CHANGELOG)
 
@@ -21,7 +26,7 @@
 
 ## Próximos alvos (por impacto)
 
-1. **Medir o efeito no Nash/ranking** com o pré-cálculo completo (Jax `96,64%` TOP, Akali `81%` MID, Karthus+Fiddlesticks `87%` JNG, Morgana+Soraka `87%` SUP). Jax não tem bug de parse (AS: `5% + 1,5%` por faixa → `12,5%`/acúmulo no Nv.16, `~100%` com 8 acúmulos, teto `120%`); a vantagem vinha em parte do Garen/tanques sem dano.
+1. **Investigar o salto dos suportes no 5v5** e a dominância do Jax (antes do patch: Jax `96,64%` TOP, Akali `81%` MID, Karthus+Fiddlesticks `87%` JNG, Morgana+Soraka `87%` SUP). Jax não tem bug de parse (AS: `5% + 1,5%` por faixa → `12,5%`/acúmulo no Nv.16, `~100%` com 8 acúmulos, teto `120%`); a vantagem vinha em parte do Garen/tanques sem dano.
 2. **Valor do omnivamp e do AP para campeões de AD** (`parseExtendedItemStats`, `omnivampPct * 40`): a Pistola entrega `90 AP + 45 AD + 15% vampirismo universal` por `2500g` na API; verificar se MissFortune/Shyvana recebem crédito de AP além do que o kit escala.
 3. **Passiva do R do Jax** (`todo 3º ataque em 2,5s`, `nthHit=0`): não modelada (subestima o Jax).
 4. **Mordekaiser (AP) com itens AD** (`Gume do Infinito + Faca de Statikk`): classificação por `primary = Fighter` ignora o dano AP do kit; revisar `isPureAp`/`isApPrimary`.
@@ -31,7 +36,7 @@
 
 ## Checklist
 
-- [ ] Aplicar `patches/v4.1.17.patch` e regerar `oracle_precalc.json` / `relatorio_patch.md`
-- [ ] Comparar Nash/Top Bans/Spikes antes × depois do patch
+- [x] Aplicar `patches/v4.1.17.patch` e regerar `oracle_precalc.json` / `relatorio_patch.md`
+- [x] Comparar Nash/Top Bans/Spikes antes × depois do patch
 - [ ] Itens 2 a 5 acima
 - [ ] Considerar ignorar no git `cache/oracle_precalc.json` e `cache/offline_16.24/` (56 MB versionados; cada regeração gera diff enorme)
