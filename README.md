@@ -4,18 +4,19 @@
 
 **Assistente tático offline-first de draft, combate (`1v1` / `2v2` / `5v5`) e análise de League of Legends — 100% derivado da API oficial, sem tabelas manuais de dano.**
 
-![Versão](https://img.shields.io/badge/versão-v4.1.16-0ea5e9?style=for-the-badge)
+![Versão](https://img.shields.io/badge/versão-v4.1.17-0ea5e9?style=for-the-badge)
 ![Patch](https://img.shields.io/badge/CommunityDragon-16.24-6366f1?style=for-the-badge)
 ![Offline](https://img.shields.io/badge/Modo-100%25%20Offline--First-10b981?style=for-the-badge)
 ![Dependências](https://img.shields.io/badge/Node.js-Zero%20Dependências-f59e0b?style=for-the-badge)
 ![Campeões](https://img.shields.io/badge/Matriz-173%20Campeões%20%C2%B7%2014.878%20Pares-334155?style=for-the-badge)
+![Licença](https://img.shields.io/badge/Licença-MIT-22c55e?style=for-the-badge)
 
 [Início Rápido](#-início-rápido) •
 [Arquitetura](#-arquitetura) •
 [Funcionalidades](#-funcionalidades-principais) •
 [Contrato da API](#-contrato-da-api-communitydragon-1624) •
 [Diretórios](#-diretórios-e-arquivos) •
-[Estado Atual (v4.1.16)](#-estado-atual--v4116-19122026) •
+[ROADMAP](./ROADMAP.md) •
 [CHANGELOG](./CHANGELOG.md)
 
 </div>
@@ -65,6 +66,9 @@ node auditar_duelo_build.js Jax:Darius Jax:Garen 16
 
 # 5. Simular duelos específicos (formato A:B[:ROTA] NÍVEL)
 node precalcular_offline.js --duelos Darius:Garen:TOP,Syndra:Yone:MID 6
+
+# 5b. Otimizar builds de campeões específicos (~30s, sem gravar cache)
+node precalcular_offline.js --builds Garen,Jax,Darius
 
 # 6. Regerar toda a matriz 173x173 + relatório do patch em multi-core
 node precalcular_offline.js
@@ -187,36 +191,15 @@ flowchart LR
 
 ---
 
-## 📊 Estado Atual — `v4.1.16` (19/12/2026)
+## 📊 Estado Atual — `v4.1.17` (28/12/2026)
 
 | Métrica | Status Atual |
 | --- | --- |
 | **Campeões sem dano no `.bin`** | `0 / 173` ✅ |
 | **Testes de passiva on-hit (`teste_passivas.js`)** | `17 / 17` ✅ (`9` mapeadas pela regra + Orianna/Taric pela regra antiga) |
 | **Bateria de matchups clássicos** | `11 / 14` ✅ *(gate `>= 11/14`; alertas: `Darius x Vayne 71%`, `Darius x Caitlyn 53%`, `Singed x Darius 20%`)* |
-| **Paridade `validar_simulador.js` × `--duelos`** | `100%` ✅ |
-| **Cache offline (`oracle_precalc.json`)** | Regerado na `v4.1.15` (`14.878` pares, `935` duplas) |
+| **Cache offline (`oracle_precalc.json`)** | Regerado na `v4.1.17` (`14.878` pares, `935` duplas) |
 
-- **Passivas on-hit mapeadas (`9`):** Diana (`every/3`), Ekko (`every/3`), Irelia (`always`), Locke (`always`), Nautilus (`cooldown`), Qiyana (`cooldown` + `ICD 14s`), Quinn (`cooldown`), Senna (`always`, DPS `42,7 → 44,8`), Warwick (`always`). Sona bloqueada na `v4.1.15`.
-- **Tipo de dano das passivas (conferido na wiki oficial):** sem tipo no texto, o motor assume físico — certo para **Qiyana** e **Senna**; **Irelia** é mágico (limitação conhecida: ~25 de dano/ataque no Nv.6 mitigado por Armadura em vez de RM, sem lista por nome de campeão).
-
-### Próximos Alvos (Achados do Pós-Pré-Cálculo `v4.1.15`)
-
-1. **Jax domina tudo:** Nash TOP `96,64%` (pior matchup: Darius `55%`), `#1` Top Bans (`62,3`), `#1` TF 5v5 (`58,2%`), `#1` Off-Meta em JNG/MID/ADC, 1v1 Nv.16 `74%`. Medido na `v4.1.16` com a build de produção (`Gume do Infinito + Quebrapassos + Dominik`, Nv.16): vs Darius `59%`, Kled `62%`, Garen `67%`, Rumble `70%` (Nv.6 sem itens: `49%` vs Darius), com `12 AAs` em 8s contra `6` do Darius. Investigar nesta ordem: AS total (passiva + Quebrapassos) e o teto de `120%`; `nthHit=0` do R; `MaxBonusAttackSpeed`. O Garen de produção (`Warmog + Jak'Sho + Coração de Aço`, `DPS 245`) também facilita o Jax: revisar a pontuação de lutadores/tanques no otimizador de builds.
-2. **Pistola Laminar Hextec (`663146`, `2500g`):** aparece em **9 dos 10** maiores spikes por 1.000g (`+13%` a `+16%` WR). Verificar com `auditar_builds.js --item Pistola` e restringir o spike da seção 6 aos itens da build (ou renomear). Achado da `v4.1.16`: `item-passivas = 0` em todos os duelos de build testados (só Fulgor, on-hit %vida/3º ataque/genérico e execução entram no contador), logo o **ativo da Pistola provavelmente não é contado**; o ganho vem de stats (AD + AP + vampirismo) a `2500g`, e o ranking por `gold/1000` favorece o item completo mais barato. Comparar spikes só entre itens de preço parecido.
-3. **Bot Lane 2v2 não diferencia estilos:** colunas `vs Engage / Poke / Peel` saem quase iguais (`65/65/65`) no Top 15, com viés de poke persistente. Revisar pesos dos cenários em `08_simulador_team_fight.js`.
-4. **Nash concentrado em outras rotas:** MID (`Akali 81,36%`), JNG (`Karthus 51,53%` + `Fiddlesticks 35,52%`), SUP (`Morgana 52,32%` + `Soraka 34,87%`). Ivern segue Top 5 Off-Meta SUP (`52,3%` com 1v1 `47,1%`). Hwei (`52,6%`, 1v1 `57,7%`) ficou coerente.
-5. **Passivas de alto impacto ainda sem destino (`135` campeões):** Talon (`BleedDamage`), Vex (`GloomProcCalc`), Volibear (`ChainLightningDamage`), Gwen, Nocturne, Kaisa, Orianna (`StackDamage`), Sylas, Mordekaiser, Seraphine — manter derivação por texto/estrutura, nunca por nome.
-
-### Checklist Ativo
-
-- [ ] Investigar **Jax** (AS total e teto `120%`, `nthHit=0` do R, `MaxBonusAttackSpeed`; já medido com build real em `auditar_duelo_build.js`) e **Pistola Laminar Hextec** (ativo não contado; normalização por `1.000g`)
-- [ ] Revisar a pontuação de **lutadores/tanques** no otimizador de builds (Garen sem itens de dano)
-- [ ] Revisar pesos dos cenários da **Bot Lane 2v2** em `08_simulador_team_fight.js` e definir faixa esperada por linha
-- [ ] Comparar `cache/relatorio_patch.md` novo com `cache/relatorio_patch_v4.1.10.md`
-- [ ] Modelar passivas de dano restantes por texto/estrutura (sem quebrar `teste_passivas.js` `17/17`)
-- [ ] Manutenção: `isEngage` (61, herda tag `Tank`), `Gnar HP 917`, tetos `0.25`/`0.28`, `{9e9e2e5c}` (Elise R), `{4ce08984}` (Gragas/Zaahen/Akali), limiar `Menor DPS < 105`, marcador `[passiva causa dano]` e consolidar `inspecionar_api.js` em `validar_simulador.js`
-
----
-
-> Histórico completo (`v4.0 → v4.1.16`) e tabela consolidada de bugs resolvidos (`#1–#16`) disponíveis em **[CHANGELOG.md](./CHANGELOG.md)**.
+> **Fonte única de estado e pendências:** resultados medidos, próximos alvos e checklist ativo ficam em **[ROADMAP.md](./ROADMAP.md)**.
+> Histórico completo (`v4.0 → v4.1.17`) e tabela consolidada de bugs resolvidos (`#1–#18`) disponíveis em **[CHANGELOG.md](./CHANGELOG.md)**.
+> Distribuído sob a licença **[MIT](./LICENSE)**.

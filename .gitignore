@@ -12,3 +12,8 @@ desktop.ini
 npm-debug.log*
 .env
 .env.local
+
+# Saídas temporárias de auditoria e caches de versões antigas
+cache/*.txt
+cache/oracle_precalc_v*.json
+cache/relatorio_patch_v*.md
