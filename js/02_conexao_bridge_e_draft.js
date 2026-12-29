@@ -1075,4 +1075,3 @@
         `<li class="px-2 py-0.5 rounded-md border text-[10px] font-mono font-medium ${n.cls}">${n.label}</li>`
       ).join('');
     }
-

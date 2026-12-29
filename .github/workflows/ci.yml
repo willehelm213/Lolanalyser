@@ -1,0 +1,54 @@
+name: CI — Qualidade, Motor Matemático e Segurança
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate-engine:
+    name: Validar HUD, Motor AST, Passivas e Simulador
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Configurar Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Executar suíte completa de testes e regressão (node:test)
+        run: node --test tests/engine.test.mjs
+
+  editorconfig-check:
+    name: Validar EditorConfig
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Instalar editorconfig-checker
+        uses: editorconfig-checker/action-editorconfig-checker@v2
+
+      - name: Checar formatação (.editorconfig)
+        run: editorconfig-checker -exclude "^cache/"
+
+  secret-scan:
+    name: Scan de Segredos (Gitleaks)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Rodar Gitleaks
+        uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

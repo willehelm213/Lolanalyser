@@ -31,6 +31,11 @@
 
 ## Histórico Detalhado de Versões (`v4.0` → `v4.1.17`)
 
+### Governança, Testes Automatizados & CI (29/12/2026) — Padronização GitHub (sem mudança no motor)
+- **CI Automatizado (`.github/workflows/ci.yml`):** pipeline GitHub Actions em 3 jobs (`validate-engine` com Node 22 + `node:test`, `editorconfig-check` excluindo `cache/` e `secret-scan` via Gitleaks).
+- **Suíte `node:test` (`tests/engine.test.mjs`):** valida sintaxe JS de todos os scripts e blocos `<script>` inline do HUD, ordem de carregamento `js/01..10`, guardrails de segurança (ausência de chaves `RGAPI-*`, `eval`/`document.write`, `ORACLE_ALLOW_FILE_ORIGIN` desabilitado por padrão), integridade dos `173` kits `.bin.json`/`pt_br` + `oracle_precalc.json`, `teste_passivas.js` (`17/17`) e gates do `validar_simulador.js` (`0/173` sem dano, `DPS <= 230`, `>= 11/14` matchups clássicos).
+- **Governança e Padrões:** adicionados `AGENTS.md`, `CONTRIBUTING.md`, `.editorconfig` (`LF` padrão e `CRLF` para `*.bat`), `.env.example`, `.github/PULL_REQUEST_TEMPLATE.md` e `.github/ISSUE_TEMPLATE/` (`bug_report.md`, `data_correction.md`, `feature_request.md`).
+
 ### v4.1.17 (19/12/2026) — Otimizador de builds: spike por ganho, DPS para lutadores e modo `--builds`
 - **Entrega:** `patches/v4.1.17.patch` (só `precalcular_offline.js`). Aplicar com `git apply patches/v4.1.17.patch`. Não afeta o validador nem o motor `js/*` (`teste_passivas.js` `17/17` mantido).
 - **Bug #17 (spike por 1.000g):** o item do spike agora é o de maior ganho absoluto. Resultado medido com `--builds`: Vi passou de Pistola para **Hidra Titânica** (`3300g`, `+16,2%`), Smolder para **Gume do Infinito** (`3500g`, `+18%`). **Mas MissFortune, Shyvana e TwistedFate continuam com a Pistola** (`+15,2%`, `+13%`, `+16%`): ela é, de fato, o item de maior ganho absoluto desses campeões no modelo.

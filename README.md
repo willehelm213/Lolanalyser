@@ -4,6 +4,8 @@
 
 **Assistente tático offline-first de draft, combate (`1v1` / `2v2` / `5v5`) e análise de League of Legends — 100% derivado da API oficial, sem tabelas manuais de dano.**
 
+[![CI — Qualidade, Motor Matemático e Segurança](https://github.com/willehelm213/Lolanalyser/actions/workflows/ci.yml/badge.svg)](https://github.com/willehelm213/Lolanalyser/actions/workflows/ci.yml)
+
 ![Versão](https://img.shields.io/badge/versão-v4.1.17-0ea5e9?style=for-the-badge)
 ![Patch](https://img.shields.io/badge/CommunityDragon-16.24-6366f1?style=for-the-badge)
 ![Offline](https://img.shields.io/badge/Modo-100%25%20Offline--First-10b981?style=for-the-badge)
@@ -17,7 +19,9 @@
 [Contrato da API](#-contrato-da-api-communitydragon-1624) •
 [Diretórios](#-diretórios-e-arquivos) •
 [ROADMAP](./ROADMAP.md) •
-[CHANGELOG](./CHANGELOG.md)
+[CHANGELOG](./CHANGELOG.md) •
+[CONTRIBUTING](./CONTRIBUTING.md) •
+[AGENTS](./AGENTS.md)
 
 </div>
 
@@ -49,6 +53,9 @@ node lol_bridge.js
 
 ### Comandos de Auditoria e Pré-Cálculo
 ```bash
+# 0. Suíte automatizada do CI (sintaxe JS/HTML, guardrails, pacote 16.24, passivas e simulador)
+node --test tests/engine.test.mjs
+
 # 1. Regressão completa (173 campeões + 14 matchups clássicos + 2v2 + 5v5 + traços táticos)
 node validar_simulador.js
 
@@ -186,6 +193,8 @@ flowchart LR
 | [`test_onhit.js`](./test_onhit.js) | Teste isolado da regra `derivePassiveOnHit` sobre `cache/passivas_nao_mapeadas.txt`. |
 | [`inspecionar_api.js`](./inspecionar_api.js) | Raio-X bruto da API em `cache/inspecao_api.txt` *(pendente consolidar em `validar_simulador.js`)*. |
 | [`auditoria.bat`](./auditoria.bat) | Atalho Windows (`chcp 65001`) para rodar validação, diagnóstico e lote de duelos. |
+| [`tests/engine.test.mjs`](./tests/engine.test.mjs) | Suíte automatizada (`node:test` nativo) executada localmente e no GitHub Actions CI. |
+| [`CONTRIBUTING.md`](./CONTRIBUTING.md) / [`AGENTS.md`](./AGENTS.md) | Guia de contribuição, contrato da API e regras obrigatórias para colaboradores e agentes de código. |
 
 > **Nota:** a seção 4 de `validar_simulador.js` (auditoria de 1º item) usa um filtro próprio; para auditar builds reais de produção, use `auditar_builds.js` e `auditar_duelo_build.js`. Os contadores `kit` e `item-passivas` desse duelo são flags posicionais de `addDamage`, não somas de todo o dano do kit/itens.
 

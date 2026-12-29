@@ -1157,4 +1157,3 @@
       switchAppPhase('draft', true);
       setAoVivoSubMode('pick', true);
     }
-

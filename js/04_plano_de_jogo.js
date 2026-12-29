@@ -591,4 +591,3 @@
 
       inspectSpikeLevel(defaultInspectIdx);
     }
-

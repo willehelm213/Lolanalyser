@@ -910,4 +910,3 @@
     }
 
     window.addEventListener('DOMContentLoaded', initDataDragon);
-  

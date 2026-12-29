@@ -736,4 +736,3 @@
         gt.textContent = `${mins}:${secs}`;
       }
     }
-
